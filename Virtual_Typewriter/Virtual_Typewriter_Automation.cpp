@@ -2,99 +2,204 @@
 #include<vector>
 #include<string>
 #include<windows.h>
-#include<map>
-
 using namespace std;
 
 class typewriter{
-    vector<char> typedata;
-    vector<int> typedata2;
-    multimap<string,char> keydata{{"0",0x30},{"1",0x31},{"2",0x32},{"3",0x33},
-    {"4",0x34},{"5",0x35},{"6",0x36},{"7",0x37},{"8",0x38},{"9",0x39},
-    {"a",0x41},{"b",0x42},{"c",0x43},{"d",0x44},{"e",0x45},{"f",0x46},
-    {"g",0x47},{"h",0x48},{"i",0x49},{"j",0x4A},{"k",0x4B},{"l",0x4C},
-    {"m",0x4D},{"n",0x4E},{"o",0x4F},{"p",0x50},{"q",0x51},{"r",0x52},
-    {"s",0x53},{"t",0x54},{"u",0x55},{"v",0x56},{"w",0x57},{"x",0x58},
-    {"y",0x59},{"z",0x5A},{" ",VK_SPACE},{"/",VK_OEM_2},{"*",VK_MULTIPLY},
-    {"+",VK_ADD},{"-",VK_OEM_MINUS},{";",VK_OEM_1},{"=",VK_OEM_PLUS},{",",VK_OEM_COMMA},
-    {".",VK_OEM_PERIOD},{"`",VK_OEM_3},{"\\",VK_OEM_5},{"'",VK_OEM_7},{"[",VK_OEM_4},
-    {"]",VK_OEM_6},{"A",VK_CAPITAL},{"A",0x41},{"A",VK_CAPITAL},
-    {"B",VK_CAPITAL},{"B",0x42},{"B",VK_CAPITAL},{"C",VK_CAPITAL},{"C",0x43},{"C",VK_CAPITAL},
-    {"D",VK_CAPITAL},{"D",0x44},{"D",VK_CAPITAL},{"E",VK_CAPITAL},{"E",0x45},{"E",VK_CAPITAL},
-    {"F",VK_CAPITAL},{"F",0x46},{"F",VK_CAPITAL},{"G",VK_CAPITAL},{"G",0x47},{"G",VK_CAPITAL},
-    {"H",VK_CAPITAL},{"H",0x48},{"H",VK_CAPITAL},{"I",VK_CAPITAL},{"I",0x49},{"I",VK_CAPITAL},
-    {"J",VK_CAPITAL},{"J",0x4A},{"J",VK_CAPITAL},{"K",VK_CAPITAL},{"K",0x4B},{"K",VK_CAPITAL},
-    {"L",VK_CAPITAL},{"L",0x4C},{"L",VK_CAPITAL},{"M",VK_CAPITAL},{"M",0x4D},{"M",VK_CAPITAL},
-    {"N",VK_CAPITAL},{"N",0x4E},{"N",VK_CAPITAL},{"O",VK_CAPITAL},{"O",0x4F},{"O",VK_CAPITAL},
-    {"P",VK_CAPITAL},{"P",0x50},{"P",VK_CAPITAL},{"Q",VK_CAPITAL},{"Q",0x51},{"Q",VK_CAPITAL},
-    {"R",VK_CAPITAL},{"R",0x52},{"R",VK_CAPITAL},{"S",VK_CAPITAL},{"S",0x53},{"S",VK_CAPITAL},
-    {"T",VK_CAPITAL},{"T",0x54},{"T",VK_CAPITAL},{"U",VK_CAPITAL},{"U",0x55},{"U",VK_CAPITAL},
-    {"V",VK_CAPITAL},{"V",0x56},{"V",VK_CAPITAL},{"W",VK_CAPITAL},{"W",0x57},{"W",VK_CAPITAL},
-    {"X",VK_CAPITAL},{"X",0x58},{"X",VK_CAPITAL},{"Y",VK_CAPITAL},{"Y",0x59},{"Y",VK_CAPITAL},
-    {"Z",VK_CAPITAL},{"Z",0x5A},{"Z",VK_CAPITAL},
-    {")",VK_LSHIFT},{")",0x30},{"!",VK_LSHIFT},{"!",0x31},{"@",VK_LSHIFT},{"@",0x32},
-    {"#",VK_LSHIFT},{"#",0x33},{"$",VK_LSHIFT},{"$",0x34},{"%",VK_LSHIFT},{"%",0x35},
-    {"^",VK_LSHIFT},{"^",0x36},{"&",VK_LSHIFT},{"&",0x37},
-    {"(",VK_LSHIFT},{"(",0x39},{"~",VK_LSHIFT},{"~",VK_OEM_3},{"_",VK_LSHIFT},{"_",VK_OEM_MINUS},
-    {"{",VK_LSHIFT},{"{",VK_OEM_4},{"}",VK_LSHIFT},{"}",VK_OEM_6},{"|",VK_LSHIFT},{"|",VK_OEM_5},
-    {":",VK_LSHIFT},{":",VK_OEM_1},{"\"",VK_LSHIFT},{"\"",VK_OEM_7},{"<",VK_LSHIFT},{"<",VK_OEM_COMMA},
-    {">",VK_LSHIFT},{">",VK_OEM_PERIOD},{"?",VK_LSHIFT},{"?",VK_OEM_2}};
-
+    vector<unsigned char> typedata;
+    vector<unsigned char> typedata2;
+    struct Node{
+        unsigned char vk[3];
+        unsigned char count;
+    };
+    static Node table[128]; 
+    
     public:
-        void typewriterchar(string str,int pos_x,int pos_y,int rest);
-        ~typewriter(void){}
+        typewriter (){
+            static bool initialized = false;
+            if(!initialized){
+                // Digits
+                table['0'] = {{0x30},1};
+                table['1'] = {{0x31},1};
+                table['2'] = {{0x32},1};
+                table['3'] = {{0x33},1};
+                table['4'] = {{0x34},1};
+                table['5'] = {{0x35},1};
+                table['6'] = {{0x36},1};
+                table['7'] = {{0x37},1};
+                table['8'] = {{0x38},1};
+                table['9'] = {{0x39},1};
 
+                // Lowercase
+                table['a'] = {{0x41},1};
+                table['b'] = {{0x42},1};
+                table['c'] = {{0x43},1};
+                table['d'] = {{0x44},1};
+                table['e'] = {{0x45},1};
+                table['f'] = {{0x46},1};
+                table['g'] = {{0x47},1};
+                table['h'] = {{0x48},1};
+                table['i'] = {{0x49},1};
+                table['j'] = {{0x4A},1};
+                table['k'] = {{0x4B},1};
+                table['l'] = {{0x4C},1};
+                table['m'] = {{0x4D},1};
+                table['n'] = {{0x4E},1};
+                table['o'] = {{0x4F},1};
+                table['p'] = {{0x50},1};
+                table['q'] = {{0x51},1};
+                table['r'] = {{0x52},1};
+                table['s'] = {{0x53},1};
+                table['t'] = {{0x54},1};
+                table['u'] = {{0x55},1};
+                table['v'] = {{0x56},1};
+                table['w'] = {{0x57},1};
+                table['x'] = {{0x58},1};
+                table['y'] = {{0x59},1};
+                table['z'] = {{0x5A},1};
+
+                // Symbols
+                table[' '] = {{VK_SPACE},1};
+                table['/'] = {{VK_OEM_2},1};
+                table['*'] = {{VK_MULTIPLY},1};
+                table['+'] = {{VK_ADD},1};
+                table['-'] = {{VK_OEM_MINUS},1};
+                table[';'] = {{VK_OEM_1},1};
+                table['='] = {{VK_OEM_PLUS},1};
+                table[','] = {{VK_OEM_COMMA},1};
+                table['.'] = {{VK_OEM_PERIOD},1};
+                table['`'] = {{VK_OEM_3},1};
+                table['\\'] = {{VK_OEM_5},1};
+                table['\''] = {{VK_OEM_7},1};
+                table['['] = {{VK_OEM_4},1};
+                table[']'] = {{VK_OEM_6},1};
+
+                //uppercase letters:
+                table['A'] = {{VK_CAPITAL,0x41,VK_CAPITAL},3};
+                table['B'] = {{VK_CAPITAL,0x42,VK_CAPITAL},3};
+                table['C'] = {{VK_CAPITAL,0x43,VK_CAPITAL},3};
+                table['D'] = {{VK_CAPITAL,0x44,VK_CAPITAL},3};
+                table['E'] = {{VK_CAPITAL,0x45,VK_CAPITAL},3};
+                table['F'] = {{VK_CAPITAL,0x46,VK_CAPITAL},3};
+                table['G'] = {{VK_CAPITAL,0x47,VK_CAPITAL},3};
+                table['H'] = {{VK_CAPITAL,0x48,VK_CAPITAL},3};
+                table['I'] = {{VK_CAPITAL,0x49,VK_CAPITAL},3};
+                table['J'] = {{VK_CAPITAL,0x4A,VK_CAPITAL},3};
+                table['K'] = {{VK_CAPITAL,0x4B,VK_CAPITAL},3};
+                table['L'] = {{VK_CAPITAL,0x4C,VK_CAPITAL},3};
+                table['M'] = {{VK_CAPITAL,0x4D,VK_CAPITAL},3};
+                table['N'] = {{VK_CAPITAL,0x4E,VK_CAPITAL},3};
+                table['O'] = {{VK_CAPITAL,0x4F,VK_CAPITAL},3};
+                table['P'] = {{VK_CAPITAL,0x50,VK_CAPITAL},3};
+                table['Q'] = {{VK_CAPITAL,0x51,VK_CAPITAL},3};
+                table['R'] = {{VK_CAPITAL,0x52,VK_CAPITAL},3};
+                table['S'] = {{VK_CAPITAL,0x53,VK_CAPITAL},3};
+                table['T'] = {{VK_CAPITAL,0x54,VK_CAPITAL},3};
+                table['U'] = {{VK_CAPITAL,0x55,VK_CAPITAL},3};
+                table['V'] = {{VK_CAPITAL,0x56,VK_CAPITAL},3};
+                table['W'] = {{VK_CAPITAL,0x57,VK_CAPITAL},3};
+                table['X'] = {{VK_CAPITAL,0x58,VK_CAPITAL},3};
+                table['Y'] = {{VK_CAPITAL,0x59,VK_CAPITAL},3};
+                table['Z'] = {{VK_CAPITAL,0x5A,VK_CAPITAL},3};
+
+                //For shifted symbols:
+                table[')'] = {{VK_LSHIFT,0x30},2};
+                table['!'] = {{VK_LSHIFT,0x31},2};
+                table['@'] = {{VK_LSHIFT,0x32},2};
+                table['#'] = {{VK_LSHIFT,0x33},2};
+                table['$'] = {{VK_LSHIFT,0x34},2};
+                table['%'] = {{VK_LSHIFT,0x35},2};
+                table['^'] = {{VK_LSHIFT,0x36},2};
+                table['&'] = {{VK_LSHIFT,0x37},2};
+                table['('] = {{VK_LSHIFT,0x39},2};
+                table['~'] = {{VK_LSHIFT,VK_OEM_3},2};
+                table['_'] = {{VK_LSHIFT,VK_OEM_MINUS},2};
+                table['{'] = {{VK_LSHIFT,VK_OEM_4},2};
+                table['}'] = {{VK_LSHIFT,VK_OEM_6},2};
+                table['|'] = {{VK_LSHIFT,VK_OEM_5},2};
+                table[':'] = {{VK_LSHIFT,VK_OEM_1},2};
+                table['"'] = {{VK_LSHIFT,VK_OEM_7},2};
+                table['<'] = {{VK_LSHIFT,VK_OEM_COMMA},2};
+                table['>'] = {{VK_LSHIFT,VK_OEM_PERIOD},2};
+                table['?'] = {{VK_LSHIFT,VK_OEM_2},2};
+                initialized = true;
+            }
+        }
+        void typewriterchar(string str,int pos_x,int pos_y,int rest);
+        void getVKcodedata(string,vector<unsigned char> &);
 };
 
-void typewriter:: typewriterchar(string str,int pos_x = 0,int pos_y = 0,int rest = 10){
-    for(int i = 0; i<str.length();i++){
-        auto key = string(1,str[i]);
-        auto data = keydata.find(key);
-        for(int j = 0;j<keydata.count(key);j++){
-            typedata.push_back(data->second);
-            typedata2.push_back(keydata.count(key));
-            data++;
+void typewriter::typewriterchar(string str, int pos_x, int pos_y, int rest){
+    typedata.clear();
+    typedata2.clear();
+
+    for (char ch : str){
+        const Node &node = table[(unsigned char)ch];
+
+        for (int j = 0; j < node.count; j++)
+        {
+            typedata.push_back(node.vk[j]);
+            typedata2.push_back(node.count);
         }
     }
-    
-    SetCursorPos(pos_x,pos_y);
-    Sleep(rest);
-    mouse_event(MOUSEEVENTF_LEFTDOWN,0,0,0,0);
-    Sleep(rest);
-    mouse_event(MOUSEEVENTF_LEFTUP,0,0,0,0);
 
-    for(int i = 0; i< typedata.size();i++){
-        if(typedata2[i] == 2 && typedata[i] != VK_LSHIFT){
-            keybd_event(VK_LSHIFT,0,KEYEVENTF_EXTENDEDKEY|0,0);
-            Sleep(rest/3);
-            keybd_event(typedata[i],0,KEYEVENTF_EXTENDEDKEY|0,0);
-            Sleep(rest/3);
-            keybd_event(typedata[i],0,KEYEVENTF_EXTENDEDKEY |KEYEVENTF_KEYUP,0);
-            Sleep(rest/3);
-            keybd_event(VK_LSHIFT,0,KEYEVENTF_EXTENDEDKEY|KEYEVENTF_KEYUP,0);
-            Sleep(rest/3);
+    SetCursorPos(pos_x, pos_y);
+    Sleep(rest);
+
+    mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0);
+    Sleep(rest);
+    mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0);
+
+    for (size_t i = 0; i < typedata.size(); i++){
+        if (typedata2[i] == 2 && typedata[i] != VK_LSHIFT){
+            keybd_event(VK_LSHIFT, 0, 0, 0);
+            Sleep(rest / 3);
+
+            keybd_event(typedata[i], 0, 0, 0);
+            Sleep(rest / 3);
+
+            keybd_event(typedata[i], 0, KEYEVENTF_KEYUP, 0);
+            Sleep(rest / 3);
+
+            keybd_event(VK_LSHIFT, 0, KEYEVENTF_KEYUP, 0);
+            Sleep(rest / 3);
         }
-
         else if (typedata2[i] == 3){
-            keybd_event(typedata[i],0,KEYEVENTF_EXTENDEDKEY|0,0);
-            Sleep(rest/4);
-            keybd_event(typedata[i],0,KEYEVENTF_EXTENDEDKEY |KEYEVENTF_KEYUP,0);
-            Sleep(rest/4);
-        }
+            keybd_event(typedata[i], 0, 0, 0);
+            Sleep(rest / 4);
 
+            keybd_event(typedata[i], 0, KEYEVENTF_KEYUP, 0);
+            Sleep(rest / 4);
+        }
         else{
             Sleep(rest);
-            keybd_event(typedata[i],0,KEYEVENTF_EXTENDEDKEY|0,0);
+
+            keybd_event(typedata[i], 0, 0, 0);
             Sleep(rest);
-            keybd_event(typedata[i],0,KEYEVENTF_EXTENDEDKEY |KEYEVENTF_KEYUP,0);
+
+            keybd_event(typedata[i], 0, KEYEVENTF_KEYUP, 0);
             Sleep(rest);
         }
     }
 }
 
+void typewriter::getVKcodedata(string str, vector<unsigned char> &vec){
+    typedata.clear();
+    vec.clear();
+
+    for (char ch : str){
+        const Node &node = table[(unsigned char)ch];
+
+        for (int j = 0; j < node.count; j++){
+            vec.push_back(node.vk[j]);
+        }
+    }
+}
+
+typewriter::Node typewriter::table[128];
+
 int main(){
     typewriter ty;
-    ty.typewriterchar("How Are You?",400,400,50);
+    ty.typewriterchar("Hlo My Name Is Gagan. How Are You?",400,400,100);
 
     return 0;
 }
