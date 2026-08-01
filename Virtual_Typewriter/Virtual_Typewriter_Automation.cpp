@@ -183,7 +183,6 @@ void typewriter::typewriterchar(string str, int pos_x, int pos_y, int rest){
 }
 
 void typewriter::getVKcodedata(string str, vector<unsigned char> &vec){
-    typedata.clear();
     vec.clear();
 
     for (char ch : str){
