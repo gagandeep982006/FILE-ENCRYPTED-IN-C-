@@ -3,6 +3,7 @@
 #include <vector>
 #include <limits>
 #include <mysql.h>
+#include <unordered_set>
 #include "DB.hpp"
 #include "DBCDOperations.hpp"
 #include "DBUOperations.hpp"
@@ -210,17 +211,21 @@ int main() {
                             unsigned long int bookID = getValidUnsignedLong("Enter Book ID (Enter 0 for Auto-Increment): ");
                             if (bookID == 0) bookID = ULONG_MAX;
 
-                            if (cdOps.addBook(title, quantity, authorID, categoryID, bookID)) {
-                                unsigned long int targetBookID = bookID;
-                                if (targetBookID == ULONG_MAX) {
-                                    targetBookID = mysql_insert_id(conn);
-                                }
-                                cout << "\n--- Adding " << quantity << " Book Copy IDs ---\n";
-                                for (unsigned long int i = 0; i < quantity; ++i) {
-                                    unsigned long int copyID = getValidUnsignedLong("Enter BookCopyID for Copy #" + to_string(i + 1) + ": ");
-                                    cdOps.addBookCopy(copyID, targetBookID);
+                            unordered_set<unsigned long int> uniqueCopyIDs;
+
+                            cout << "\n--- Enter " << quantity << " Unique Book Copy IDs ---\n";
+                            while (uniqueCopyIDs.size() < quantity) {
+                                unsigned long int copyID = getValidUnsignedLong("Enter BookCopyID for Copy #" + to_string(uniqueCopyIDs.size() + 1) + ": ");
+
+                                auto [it, inserted] = uniqueCopyIDs.insert(copyID);
+                                if (!inserted) {
+                                    cout << "Error: You already entered this BookCopyID in this batch. Try again.\n";
                                 }
                             }
+
+                            vector<unsigned long int> copyIDs(uniqueCopyIDs.begin(), uniqueCopyIDs.end());
+
+                            cdOps.addBookWithCopies(title, quantity, authorID, categoryID, bookID,copyIDs);
                             break;
                         }
                         case 5: {
