@@ -26,6 +26,7 @@ class DBCDOperation{
         bool removeBook(const unsigned long int &bookID);
 
         bool addBookCopy(const unsigned long int & BookCopyID,const unsigned long int &bookID);
+        bool addBookWithCopies(const string &Title,const unsigned long int &Quantity,const unsigned long int &authorID,const unsigned long int &categoryID, const unsigned long int &bookID,const vector<unsigned long int> &copyIDs);
 
         bool removeBookCopy(const unsigned long int &BookCopyID);
 
