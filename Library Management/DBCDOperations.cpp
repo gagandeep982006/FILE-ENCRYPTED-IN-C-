@@ -197,6 +197,47 @@ bool DBCDOperation::addBookCopy(const unsigned long int & BookCopyID,const unsig
     return true;            
 }
 
+bool DBCDOperation::addBookWithCopies(const string &Title,const unsigned long int &Quantity,const unsigned long int &authorID,const unsigned long int &categoryID, const unsigned long int &bookID,const vector<unsigned long int> &copyIDs) {
+    mysql_query(conn, "START TRANSACTION");
+
+    string query;
+    if (bookID == ULONG_MAX) {
+        query = "INSERT INTO Books(`Title`,`Quantity`,`Avaliblequantity`,`authorID`,`categoryID`) VALUES ('" + 
+                Title + "'," + to_string(Quantity) + "," + to_string(Quantity) + "," + 
+                to_string(authorID) + "," + to_string(categoryID) + ");";
+    } else {
+        query = "INSERT INTO Books(`bookID`,`Title`,`Quantity`,`Avaliblequantity`,`authorID`,`categoryID`) VALUES (" + 
+                to_string(bookID) + ",'" + Title + "'," + to_string(Quantity) + "," + 
+                to_string(Quantity) + "," + to_string(authorID) + "," + to_string(categoryID) + ");";
+    }
+
+    if (mysql_query(conn, query.c_str())) {
+        cout << "Error adding book: " << mysql_error(conn) << endl;
+        mysql_query(conn, "ROLLBACK");
+        return false;
+    }
+
+    unsigned long int targetBookID = bookID;
+    if (targetBookID == ULONG_MAX) {
+        targetBookID = mysql_insert_id(conn);
+    }
+
+    for (auto copyID : copyIDs) {
+        string copyQuery = "INSERT INTO BookCopies(`BookCopyID`,`bookID`) VALUES(" + 
+                           to_string(copyID) + "," + to_string(targetBookID) + ");";
+        
+        if (mysql_query(conn, copyQuery.c_str())) {
+            cout << "Error adding BookCopyID " << copyID << ": " << mysql_error(conn) << endl;
+            cout << "Transaction aborted. Rolling back changes...\n";
+            mysql_query(conn, "ROLLBACK");
+            return false;
+        }
+    }
+    mysql_query(conn, "COMMIT");
+    cout << "Successfully added book and all " << copyIDs.size() << " copies to DB!" << endl;
+    return true;
+}
+
 bool DBCDOperation::removeBookCopy(const unsigned long int &BookCopyID){
     mysql_query(conn, "START TRANSACTION");
 
