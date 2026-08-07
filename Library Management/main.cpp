@@ -32,6 +32,17 @@ unsigned long int getValidUnsignedLong(const string &prompt) {
     return value;
 }
 
+unsigned long long int getValidUnsignedLongLong(const string &prompt) {
+    unsigned long long int value;
+    cout << prompt;
+    while (!(cin >> value)) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Invalid input! Please enter a valid non-negative number: ";
+    }
+    return value;
+}
+
 void showMainMenu() {
     cout << "\n==========================================\n";
     cout << "     LIBRARY MANAGEMENT SYSTEM (CLI)     \n";
@@ -163,7 +174,7 @@ int main() {
                             int phoneCount = getValidInt("How many phone numbers? ");
                             vector<unsigned long long int> phones(phoneCount);
                             for (int i = 0; i < phoneCount; ++i) {
-                                phones[i] = getValidUnsignedLong("Enter Phone #" + to_string(i + 1) + ": ");
+                                phones[i] = getValidUnsignedLongLong("Enter Phone #" + to_string(i + 1) + ": ");
                             }
                             cdOps.addMember(name, dob, id, phones);
                             break;
@@ -303,7 +314,7 @@ int main() {
                             int phoneCount = getValidInt("How many phone numbers? ");
                             vector<unsigned long long int> phones(phoneCount);
                             for (int i = 0; i < phoneCount; ++i) {
-                                phones[i] = getValidUnsignedLong("Enter Phone #" + to_string(i + 1) + ": ");
+                                phones[i] = getValidUnsignedLongLong("Enter Phone #" + to_string(i + 1) + ": ");
                             }
                             uOps.updatePhoneNo(id, phones);
                             break;
