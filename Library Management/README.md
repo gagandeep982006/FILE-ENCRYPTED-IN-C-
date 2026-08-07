@@ -261,7 +261,9 @@ Run
 ``` bash
 ./library
 ```
-
+``` bash
+create a .env file and add DB_PASSWORD=YOUR_PASSWORD (in the place of YOUR_PASSWORD enter your sql password)
+```
 ------------------------------------------------------------------------
 
 # 🖥 Example Workflow
