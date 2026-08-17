@@ -188,11 +188,22 @@ bool DBCDOperation::removeBook(const unsigned long int &bookID){
 }
 
 bool DBCDOperation::addBookCopy(const unsigned long int & BookCopyID,const unsigned long int &bookID){
+    mysql_query(conn, "START TRANSACTION");
     string query = "INSERT INTO BookCopies(`BookCopyID`,`bookID`) VALUES(" + to_string(BookCopyID) + "," + to_string(bookID) + ");";
     if (mysql_query(conn, query.c_str())){
         cout << mysql_error(conn) << endl;
+        mysql_query(conn, "ROLLBACK");
         return false;
     }
+    query = "UPDATE Books SET Quantity = Quantity + 1, Avaliblequantity = Avaliblequantity + 1 WHERE bookID = " + to_string(bookID) + ";";
+    
+    if (mysql_query(conn, query.c_str())){
+        cout << mysql_error(conn) << endl;
+        mysql_query(conn, "ROLLBACK");
+        return false;
+    }
+
+    mysql_query(conn, "COMMIT");
     cout<<"Successfully added in db"<<endl;
     return true;            
 }
